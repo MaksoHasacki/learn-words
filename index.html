@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Learning & Sentence Processing Study</title>
+
+  <!-- jsPsych v7 Core & Standard Plugins via CDN -->
+  <script src="https://unpkg.com/jspsych@7.3.4"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-preload@1.1.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-fullscreen@1.2.1"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@1.1.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-html-button-response@1.2.0"></script>
+  <link href="https://unpkg.com/jspsych@7.3.4/css/jspsych.css" rel="stylesheet" type="text/css" />
+
+  <style>
+    :root {
+      --bg-color: #fffaf0; /* floralwhite */
+      --text-color: #111111;
+      --ee-border: #32cd32; /* lime */
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+    }
+
+    .jspsych-content-wrapper {
+      background-color: var(--bg-color);
+    }
+
+    .jspsych-content {
+      max-width: 95vw !important;
+    }
+
+    /* Consent & Survey Containers */
+    .form-card {
+      max-width: 760px;
+      margin: 2rem auto;
+      padding: 2rem 2.5rem;
+      background: #ffffff;
+      border: 1px solid #e2ddd2;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      text-align: left;
+      line-height: 1.55;
+      font-size: 1rem;
+    }
+
+    .form-card h2 {
+      margin-top: 0;
+      border-bottom: 2px solid #ece6da;
+      padding-bottom: 0.6rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.15rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="number"],
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      margin-top: 1.2rem;
+      padding: 0.85rem;
+      background: #f8f6f0;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      margin-top: 0.25rem;
+      transform: scale(1.25);
+    }
+
+    .primary-btn {
+      background-color: #1f4e79;
+      color: #ffffff;
+      border: none;
+      padding: 0.7rem 1.6rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+
+    .primary-btn:hover {
+      background-color: #163a5c;
+    }
+
+    .secondary-btn {
+      background-color: #7a7a7a;
+      color: #ffffff;
+      border: none;
+      padding: 0.7rem 1.3rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 1rem;
+      margin-left: 0.6rem;
+    }
+
+    .error-msg {
+      color: #c62828;
+      font-weight: 600;
+      margin-top: 0.6rem;
+      display: none;
+    }
+
+    /* Instruction Screens */
+    .instruction-box {
+      max-width: 820px;
+      margin: 0 auto;
+      font-size: 2.6vh;
+      line-height: 1.55;
+      white-space: pre-line;
+      text-align: center;
+    }
+
+    /* Fixation Cross */
+    .fixation-cross {
+      font-size: 9vh;
+      font-weight: 400;
+      color: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 80vh;
+    }
+
+    /* Single Item Exposure */
+    .single-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 82vh;
+      position: relative;
+    }
+
+    .single-img {
+      width: 35vh;
+      height: 35vh;
+      object-fit: cover;
+      background: #ffffff;
+      border: 2px solid transparent;
+      transition: transform 0.08s ease;
+    }
+
+    .single-img.clickable {
+      cursor: pointer;
+    }
+
+    .hint-prompt {
+      margin-top: 4vh;
+      font-size: 2.4vh;
+      color: #666666;
+      visibility: hidden;
+    }
+
+    /* 2x2 and 2x3 Stimulus Grids (PsychoPy height-unit calibrated) */
+    .grid-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 86vh;
+    }
+
+    .stim-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 30vh);
+      grid-template-rows: repeat(2, 30vh);
+      gap: 10vh; /* Centers at (-0.2, 0.2), (0.2, 0.2), etc. */
+    }
+
+    .stim-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, 32vh);
+      grid-template-rows: repeat(2, 32vh);
+      gap: 3vh; /* Uniform 0.03vh spacing matching pos_6 (-0.35, 0, +0.35) x (+/-0.175) */
+    }
+
+    .grid-cell {
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .grid-cell img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+      display: block;
+    }
+
+    .grid-cell.ee-target::after {
+      content: "";
+      position: absolute;
+      inset: -0.9vh;
+      border: 5px solid var(--ee-border);
+      pointer-events: none;
+    }
+
+    .grid-active .grid-cell {
+      cursor: pointer;
+    }
+
+    /* Digit Span Styling */
+    .digit-display {
+      font-size: 10vh;
+      font-weight: 500;
+      color: #000000;
+    }
+
+    .ds-prompt {
+      font-size: 3.2vh;
+      margin-bottom: 3vh;
+    }
+
+    .ds-response {
+      font-size: 5.2vh;
+      color: #0033cc;
+      min-height: 7vh;
+      letter-spacing: 0.25rem;
+      font-weight: 600;
+    }
+
+    .ds-feedback-correct {
+      font-size: 4.5vh;
+      color: #1b8a1b;
+      font-weight: 600;
+    }
+
+    .ds-feedback-incorrect {
+      font-size: 4.5vh;
+      color: #d32f2f;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+<script>
+/**
+ * ============================================================================
+ * 1. STUDY CONFIGURATION & EDITABLE CONSENT / QUESTIONNAIRE TEXT
+ *    Edit the text below at any time without touching the experiment engine!
+ * ============================================================================
+ */
+const STUDY_CONFIG = {
+  experimentName: "FM_EE_Master_v6_Web",
+  maxCriterionAttempts: 3,
+  previewDurationMs: 1500,
+  itiDurationMs: 500,
+
+  // Optional OSF DataPipe endpoint (leave empty "" for automatic local CSV download,
+  // or paste your free OSF DataPipe experiment ID here to auto-save to OSF online!)
+  osfDataPipeExperimentId: "MEkL9Km5X0ZF",
+
+  // Editable Informed Consent Content
+  consent: {
+    title: "Informed Consent to Participate in Research",
+    studyTitle: "Word Learning and Sentence Comprehension in an Unfamiliar Language",
+    researcherInfo: "Principal Investigator: [Your Name] ([your.email@university.edu]) | Supervisor: [Supervisor Name], [Department / University]",
+    paragraphs: [
+      "You are invited to take part in a psycholinguistic research study investigating how adults learn new words and understand sentences in an unfamiliar language.",
+      "PROCEDURE & DURATION: During this single session (approximately 25–30 minutes), you will complete a brief language background questionnaire, listen to words and short sentences through your headphones while selecting matching pictures on screen, and complete a short number-memory task.",
+      "REQUIREMENTS: Please complete this study on a laptop or desktop computer (not a phone/tablet) in a quiet room while wearing headphones or earphones.",
+      "VOLUNTARY PARTICIPATION & RIGHT TO WITHDRAW: Your participation is completely voluntary. You may stop and close the browser window at any time without penalty or giving a reason.",
+      "CONFIDENTIALITY & DATA PROTECTION (GDPR): No personally identifying information (such as your name or IP address) is stored. Your anonymized responses and reaction times will be assigned a random participant ID and used solely for academic research and thesis publication."
+    ],
+    checkboxLabel: "I confirm that I am at least 18 years old, have read and understood the information above, and voluntarily consent to participate in this study."
+  },
+
+  // Editable Background Questionnaire Labels
+  questionnaire: {
+    title: "Brief Background Questionnaire",
+    subtitle: "Please answer a few quick questions before we begin."
+  }
+};
+
+/**
+ * ============================================================================
+ * 2. STIMULUS DICTIONARIES (1:1 Match with Final_v6.py)
+ * ============================================================================
+ */
+const pretrain_nouns = [
+  { name: 'kocka',   image: 'stimuli/pictures/pre/cat_01b.jpg',    audio: 'stimuli/audio/kocka.wav',   list_id: 'Pretrain' },
+  { name: 'swinja',  image: 'stimuli/pictures/pre/pig_12s.jpg',    audio: 'stimuli/audio/swinja.wav',  list_id: 'Pretrain' },
+  { name: 'jabluko', image: 'stimuli/pictures/pre/apple_10s.jpg',  audio: 'stimuli/audio/jabluko.wav', list_id: 'Pretrain' },
+  { name: 'caj',     image: 'stimuli/pictures/pre/tea_15s.jpg',    audio: 'stimuli/audio/caj.wav',     list_id: 'Pretrain' },
+  { name: 'dom',     image: 'stimuli/pictures/pre/house.jpg',      audio: 'stimuli/audio/dom.wav',     list_id: 'Pretrain' },
+  { name: 'sloma',   image: 'stimuli/pictures/pre/straw1_07s.jpg', audio: 'stimuli/audio/sloma.wav',   list_id: 'Pretrain' }
+];
+
+const pretrain_svos = Array.from({ length: 10 }, (_, idx) => {
+  const i = idx + 1;
+  return {
+    name: `pre_svo_${i}`,
+    image: `stimuli/pictures/pre/0_${i}.jpg`,
+    audio: `stimuli/audio/0_${i}.wav`,
+    list_id: 'Pretrain'
+  };
+});
+
+const base_words = [
+  // List A (14 Items)
+  { name: 'woman',  image: 'stimuli/pictures/list_A/woman_04s.jpg',  audio: 'stimuli/audio/zenska.wav',   list_id: 'List_A' },
+  { name: 'boy',    image: 'stimuli/pictures/list_A/boy_06s.jpg',    audio: 'stimuli/audio/golcyk.wav',   list_id: 'List_A' },
+  { name: 'dog',    image: 'stimuli/pictures/list_A/dog_03s.jpg',    audio: 'stimuli/audio/pjas.wav',     list_id: 'List_A' },
+  { name: 'cow',    image: 'stimuli/pictures/list_A/cow_12s.jpg',    audio: 'stimuli/audio/krowa.wav',    list_id: 'List_A' },
+  { name: 'milk',   image: 'stimuli/pictures/list_A/milk_20s.jpg',   audio: 'stimuli/audio/mloko.wav',    list_id: 'List_A' },
+  { name: 'beer',   image: 'stimuli/pictures/list_A/beer_14s.jpg',   audio: 'stimuli/audio/piwo.wav',     list_id: 'List_A' },
+  { name: 'bread',  image: 'stimuli/pictures/list_A/bread_18s.jpg',  audio: 'stimuli/audio/kleb.wav',     list_id: 'List_A' },
+  { name: 'meat',   image: 'stimuli/pictures/list_A/meat_10s.jpg',   audio: 'stimuli/audio/meso.wav',     list_id: 'List_A' },
+  { name: 'cheese', image: 'stimuli/pictures/list_A/cheese_06s.jpg', audio: 'stimuli/audio/twarozk.wav',  list_id: 'List_A' },
+  { name: 'cherry', image: 'stimuli/pictures/list_A/cherry_12s.jpg', audio: 'stimuli/audio/wisnja.wav',   list_id: 'List_A' },
+  { name: 'grass',  image: 'stimuli/pictures/list_A/grass_04s.jpg',  audio: 'stimuli/audio/tsawa.wav',    list_id: 'List_A' },
+  { name: 'table',  image: 'stimuli/pictures/list_A/table_03s.jpg',  audio: 'stimuli/audio/blido.wav',    list_id: 'List_A' },
+  { name: 'bench',  image: 'stimuli/pictures/list_A/bench_06s.jpg',  audio: 'stimuli/audio/lawka.wav',    list_id: 'List_A' },
+  { name: 'tree',   image: 'stimuli/pictures/list_A/tree_02s.jpg',   audio: 'stimuli/audio/bom.wav',      list_id: 'List_A' },
+  // List B (14 Items)
+  { name: 'boat',   image: 'stimuli/pictures/list_B/boat_13s.jpg',   audio: 'stimuli/audio/colnik.wav',   list_id: 'List_B' },
+  { name: 'cake',   image: 'stimuli/pictures/list_B/cake_14s.jpg',   audio: 'stimuli/audio/mazanc.wav',   list_id: 'List_B' },
+  { name: 'carrot', image: 'stimuli/pictures/list_B/carrot_04n.jpg', audio: 'stimuli/audio/marchwej.wav', list_id: 'List_B' },
+  { name: 'chair',  image: 'stimuli/pictures/list_B/chair_09s.jpg',  audio: 'stimuli/audio/stol.wav',     list_id: 'List_B' },
+  { name: 'egg',    image: 'stimuli/pictures/list_B/egg_14s.jpg',    audio: 'stimuli/audio/jajo.wav',     list_id: 'List_B' },
+  { name: 'girl',   image: 'stimuli/pictures/list_B/girl_05s.jpg',   audio: 'stimuli/audio/zowco.wav',    list_id: 'List_B' },
+  { name: 'honey',  image: 'stimuli/pictures/list_B/honey_01b.jpg',  audio: 'stimuli/audio/mjod.wav',     list_id: 'List_B' },
+  { name: 'horse',  image: 'stimuli/pictures/list_B/horse_15s.jpg',  audio: 'stimuli/audio/kon.wav',      list_id: 'List_B' },
+  { name: 'juice',  image: 'stimuli/pictures/list_B/juice_12s.jpg',  audio: 'stimuli/audio/mezga.wav',    list_id: 'List_B' },
+  { name: 'man',    image: 'stimuli/pictures/list_B/man_09s.jpg',    audio: 'stimuli/audio/muski.wav',    list_id: 'List_B' },
+  { name: 'monkey', image: 'stimuli/pictures/list_B/monkey_09s.jpg', audio: 'stimuli/audio/nalpa.wav',    list_id: 'List_B' },
+  { name: 'sand',   image: 'stimuli/pictures/list_B/sand_03s.jpg',   audio: 'stimuli/audio/pesk.wav',     list_id: 'List_B' },
+  { name: 'wall',   image: 'stimuli/pictures/list_B/wall_10s.jpg',   audio: 'stimuli/audio/murja.wav',    list_id: 'List_B' },
+  { name: 'water',  image: 'stimuli/pictures/list_B/water.jpg',      audio: 'stimuli/audio/woda.wav',     list_id: 'List_B' }
+];
+
+const list_a1_names = ['woman', 'cow', 'beer', 'meat', 'cheese', 'grass', 'table'];
+const list_a2_names = ['boy', 'dog', 'milk', 'bread', 'cherry', 'bench', 'tree'];
+const list_b1_names = ['girl', 'horse', 'water', 'carrot', 'egg', 'boat', 'wall'];
+const list_b2_names = ['man', 'monkey', 'juice', 'honey', 'cake', 'sand', 'chair'];
+
+const sub_a1 = base_words.filter(w => list_a1_names.includes(w.name));
+const sub_a2 = base_words.filter(w => list_a2_names.includes(w.name));
+const list_a = [...sub_a1, ...sub_a2];
+
+const sub_b1 = base_words.filter(w => list_b1_names.includes(w.name));
+const sub_b2 = base_words.filter(w => list_b2_names.includes(w.name));
+const list_b = [...sub_b1, ...sub_b2];
+
+const svo_list_1 = Array.from({ length: 20 }, (_, idx) => {
+  const i = idx + 1;
+  return {
+    name: `svo_1_${i}`,
+    image: `stimuli/pictures/list_A_SVO/1_${i}.png`,
+    audio: `stimuli/audio/1_{i}.wav`.replace('{i}', i),
+    list_id: 'List_A'
+  };
+});
+
+const svo_list_2 = Array.from({ length: 20 }, (_, idx) => {
+  const i = idx + 1;
+  return {
+    name: `svo_2_${i}`,
+    image: `stimuli/pictures/list_B_SVO/2_${i}.png`,
+    audio: `stimuli/audio/2_{i}.wav`.replace('{i}', i),
+    list_id: 'List_B'
+  };
+});
+
+/**
+ * ============================================================================
+ * 3. HELPER UTILITIES & RANDOMIZATION
+ * ============================================================================
+ */
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function sampleArray(arr, k) {
+  return shuffleArray(arr).slice(0, Math.min(k, arr.length));
+}
+
+function createPseudoRandomQueue(items, nExposures = 2, minLag = 2) {
+  const maxAttempts = 5000;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    let repeated = [];
+    for (let e = 0; e < nExposures; e++) repeated = repeated.concat(items);
+    const queue = shuffleArray(repeated);
+
+    let isValid = true;
+    const seenIndices = {};
+    for (let i = 0; i < queue.length; i++) {
+      const wordName = queue[i].name;
+      if (wordName in seenIndices && (i - seenIndices[wordName]) <= minLag) {
+        isValid = false;
+        break;
+      }
+      seenIndices[wordName] = i;
+    }
+    if (isValid) return queue;
+  }
+  let fallback = [];
+  for (let e = 0; e < nExposures; e++) fallback = fallback.concat(items);
+  return shuffleArray(fallback);
+}
+
+// Parse URL params (?participant=P01&group=2) or auto-assign
+const urlParams = new URLSearchParams(window.location.search);
+const participantId = urlParams.get('participant') || String(Math.floor(100000 + Math.random() * 900000));
+const urlGroup = urlParams.get('group');
+const assignedGroup = ['1', '2', '3', '4'].includes(urlGroup)
+  ? urlGroup
+  : String(Math.floor(Math.random() * 4) + 1);
+
+const paradigmLookup = {};
+let experimentAborted = false;
+
+/**
+ * ============================================================================
+ * 4. INITIALIZE JSPSYCH & DATA SAVING PIPELINE
+ * ============================================================================
+ */
+const jsPsych = initJsPsych({
+  on_finish: async function() {
+    const csvData = jsPsych.data.get().csv();
+    const fileName = `${participantId}_${STUDY_CONFIG.experimentName}_group${assignedGroup}.csv`;
+
+    // 1. If OSF DataPipe is configured, upload automatically
+    if (STUDY_CONFIG.osfDataPipeExperimentId) {
+      try {
+        await fetch("https://pipe.jspsych.org/api/data/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "*/*" },
+          body: JSON.stringify({
+            experimentID: STUDY_CONFIG.osfDataPipeExperimentId,
+            filename: fileName,
+            data: csvData
+          })
+        });
+      } catch (err) {
+        console.error("OSF DataPipe upload failed, falling back to local download:", err);
+        triggerLocalDownload(csvData, fileName);
+      }
+    } else if (typeof psychoJS !== "undefined") {
+      // Pavlovia PsychoJS wrapper hook if hosted via Pavlovia jsPsych plugin
+      console.log("Pavlovia session finished.");
+    } else {
+      // Fallback: automatic browser CSV download (great for testing & local laptop use)
+      triggerLocalDownload(csvData, fileName);
+    }
+  }
+});
+
+function triggerLocalDownload(csvString, filename) {
+  const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+jsPsych.data.addProperties({
+  participant: participantId,
+  group: assignedGroup,
+  experiment_version: '6.0_jsPsych'
+});
+
+/**
+ * ============================================================================
+ * 5. CUSTOM TRIAL FACTORIES (Exact Timing & Edge-Triggered Input)
+ * ============================================================================
+ */
+function makeShowTextTrial(text, phaseLabel = "instructions") {
+  return {
+    type: jsPsychHtmlKeyboardResponse,
+    stimulus: `<div class="instruction-box">${text}</div>`,
+    choices: [' '],
+    data: { phase: phaseLabel }
+  };
+}
+
+function makeFixationTrial() {
+  return {
+    type: jsPsychHtmlKeyboardResponse,
+    stimulus: `<div class="fixation-cross">+</div>`,
+    choices: "NO_KEYS",
+    trial_duration: STUDY_CONFIG.itiDurationMs,
+    data: { phase: "iti_fixation", ignore_row: true }
+  };
+}
+
+function makeSingleItemExposureTrial(targetFn) {
+  return {
+    type: jsPsychHtmlKeyboardResponse,
+    stimulus: () => {
+      const target = typeof targetFn === 'function' ? targetFn() : targetFn;
+      return `
+        <div class="single-stage">
+          <img id="single-stim-img" class="single-img" src="${target.image}" alt="stimulus" draggable="false" />
+          <div id="click-hint" class="hint-prompt">Click the picture to continue.</div>
+        </div>
+      `;
+    },
+    choices: "NO_KEYS",
+    on_load: function() {
+      const target = typeof targetFn === 'function' ? targetFn() : targetFn;
+      const imgEl = document.getElementById('single-stim-img');
+      const hintEl = document.getElementById('click-hint');
+      const audioObj = new Audio(target.audio);
+      let hintTimeout = null;
+      let previewTimeout = null;
+      let canClick = false;
+
+      const enableClicking = () => {
+        canClick = true;
+        if (imgEl) imgEl.classList.add('clickable');
+        hintTimeout = setTimeout(() => {
+          if (hintEl) hintEl.style.visibility = 'visible';
+        }, 5000);
+      };
+
+      // 1500ms silent visual preview before audio onset
+      previewTimeout = setTimeout(() => {
+        audioObj.addEventListener('ended', enableClicking, { once: true });
+        audioObj.play().catch(() => {
+          setTimeout(enableClicking, 600);
+        });
+      }, STUDY_CONFIG.previewDurationMs);
+
+      // Fresh pointerdown ("edge-triggered") after audio offset
+      if (imgEl) {
+        imgEl.addEventListener('pointerdown', () => {
+          if (!canClick) return;
+          clearTimeout(previewTimeout);
+          clearTimeout(hintTimeout);
+          audioObj.pause();
+          jsPsych.finishTrial({
+            phase: 'familiarization_exposure',
+            target_name: target.name,
+            list_id: target.list_id
+          });
+        });
+      }
+    }
+  };
+}
+
+function makeGridTrial({
+  getTarget,
+  getPool,
+  gridSize,
+  mode,
+  logData = true,
+  phaseName = "",
+  blockLabel = "",
+  getParadigmLabel = () => "",
+  getExposureNum = () => 1,
+  onTrialResult = null
+}) {
+  let trialState = {};
+
+  return {
+    type: jsPsychHtmlKeyboardResponse,
+    choices: "NO_KEYS",
+    stimulus: function() {
+      const target = getTarget();
+      const pool = getPool();
+      const nDistractors = gridSize === 4 ? 3 : 5;
+      const available = pool.filter(x => x.name !== target.name);
+      const distractors = sampleArray(available, nDistractors);
+      const displayItems = shuffleArray([target, ...distractors]);
+
+      trialState = { target, pool, distractors, displayItems };
+
+      const gridClass = gridSize === 4 ? 'stim-grid-4' : 'stim-grid-6';
+      const showGreenBorder = (mode === 'exposure' || mode === 'ee_learning');
+
+      const cellsHtml = displayItems.map((item, idx) => {
+        const borderClass = (showGreenBorder && item.name === target.name) ? 'ee-target' : '';
+        return `
+          <div class="grid-cell ${borderClass}" data-item-name="${item.name}" data-slot="${idx}">
+            <img src="${item.image}" alt="option-${idx}" draggable="false" />
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="grid-stage">
+          <div id="active-stim-grid" class="${gridClass}">
+            ${cellsHtml}
+          </div>
+        </div>
+      `;
+    },
+    on_load: function() {
+      const { target, pool, distractors } = trialState;
+      const gridEl = document.getElementById('active-stim-grid');
+      const cells = gridEl ? Array.from(gridEl.querySelectorAll('.grid-cell')) : [];
+      const audioObj = new Audio(target.audio);
+
+      let audioOffsetTime = null;
+      let responsesUnlocked = false;
+
+      const unlockResponses = () => {
+        if (responsesUnlocked) return;
+        responsesUnlocked = true;
+        audioOffsetTime = performance.now();
+        if (gridEl) gridEl.classList.add('grid-active');
+      };
+
+      // 1500ms silent visual preview -> play audio -> unlock clicks strictly at audio offset
+      const previewTimer = setTimeout(() => {
+        audioObj.addEventListener('ended', unlockResponses, { once: true });
+        audioObj.play().catch(() => {
+          setTimeout(unlockResponses, 500);
+        });
+      }, STUDY_CONFIG.previewDurationMs);
+
+      cells.forEach(cell => {
+        // pointerdown enforces fresh press (cannot hold button across trials)
+        cell.addEventListener('pointerdown', () => {
+          if (!responsesUnlocked) return;
+
+          const clickedName = cell.getAttribute('data-item-name');
+          if ((mode === 'exposure' || mode === 'ee_learning') && clickedName !== target.name) {
+            return; // Ignore off-target clicks during explicitly guided learning
+          }
+
+          const rtSec = (performance.now() - audioOffsetTime) / 1000.0;
+          const isCorrect = (clickedName === target.name);
+
+          clearTimeout(previewTimer);
+          audioObj.pause();
+
+          if (typeof onTrialResult === 'function') {
+            onTrialResult(isCorrect, target);
+          }
+
+          const resolvedParadigm = getParadigmLabel() || paradigmLookup[target.name] || 'NA';
+
+          const rowData = logData ? {
+            block: blockLabel,
+            phase: phaseName,
+            paradigm: resolvedParadigm,
+            list_id: target.list_id || 'NA',
+            condition_mode: mode,
+            exposure_num: getExposureNum(),
+            pool_size: pool.length,
+            target_name: target.name,
+            clicked_name: clickedName,
+            distractors: distractors.map(d => d.name).join(', '),
+            is_correct: isCorrect,
+            reaction_time: Number(rtSec.toFixed(4))
+          } : {
+            phase: 'practice_unlogged',
+            is_correct: isCorrect,
+            ignore_row: true
+          };
+
+          jsPsych.finishTrial(rowData);
+        });
+      });
+    }
+  };
+}
+
+/**
+ * ============================================================================
+ * 6. CONSENT FORM & BACKGROUND QUESTIONNAIRE SCREENS
+ * ============================================================================
+ */
+const consentTrial = {
+  type: jsPsychHtmlKeyboardResponse,
+  choices: "NO_KEYS",
+  stimulus: () => {
+    const paragraphsHtml = STUDY_CONFIG.consent.paragraphs.map(p => `<p>${p}</p>`).join('');
+    return `
+      <div class="form-card">
+        <h2>${STUDY_CONFIG.consent.title}</h2>
+        <p><strong>Study:</strong> ${STUDY_CONFIG.consent.studyTitle}<br/>
+        <span style="font-size:0.9rem;color:#555;">${STUDY_CONFIG.consent.researcherInfo}</span></p>
+        ${paragraphsHtml}
+        <label class="checkbox-row">
+          <input type="checkbox" id="consent-check" />
+          <span>${STUDY_CONFIG.consent.checkboxLabel}</span>
+        </label>
+        <div id="consent-error" class="error-msg">Please check the consent box above if you wish to participate.</div>
+        <div>
+          <button id="consent-continue" class="primary-btn" type="button">I Consent &mdash; Continue</button>
+          <button id="consent-decline" class="secondary-btn" type="button">Decline &amp; Exit</button>
+        </div>
+      </div>
+    `;
+  },
+  on_load: function() {
+    document.getElementById('consent-continue').addEventListener('click', () => {
+      const checked = document.getElementById('consent-check').checked;
+      if (!checked) {
+        document.getElementById('consent-error').style.display = 'block';
+        return;
+      }
+      jsPsych.finishTrial({
+        phase: 'consent',
+        consent_given: true,
+        consent_timestamp: new Date().toISOString()
+      });
+    });
+
+    document.getElementById('consent-decline').addEventListener('click', () => {
+      experimentAborted = true;
+      jsPsych.endExperiment("You have declined consent. Thank you for your time—you may now close this tab.");
+    });
+  }
+};
+
+const questionnaireTrial = {
+  type: jsPsychHtmlKeyboardResponse,
+  choices: "NO_KEYS",
+  stimulus: `
+    <div class="form-card">
+      <h2>${STUDY_CONFIG.questionnaire.title}</h2>
+      <p style="color:#555;margin-top:-0.4rem;">${STUDY_CONFIG.questionnaire.subtitle}</p>
+
+      <div class="form-group">
+        <label for="q-age">1. Age (in years) *</label>
+        <input type="number" id="q-age" min="18" max="99" placeholder="e.g., 23" />
+      </div>
+
+      <div class="form-group">
+        <label for="q-gender">2. Gender *</label>
+        <select id="q-gender">
+          <option value="">-- Select --</option>
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+          <option value="nonbinary">Non-binary / Diverse</option>
+          <option value="prefer_not_to_say">Prefer not to say</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="q-l1">3. Native language(s) (grown up speaking before age 6) *</label>
+        <input type="text" id="q-l1" placeholder="e.g., Spanish, Catalan, German..." />
+      </div>
+
+      <div class="form-group">
+        <label for="q-other-langs">4. Other languages you speak and approximate level (e.g., English C1, French A2)</label>
+        <input type="text" id="q-other-langs" placeholder="List any additional languages..." />
+      </div>
+
+      <div class="form-group">
+        <label for="q-slavic">5. Do you have any knowledge of or exposure to a Slavic language (e.g., Polish, Czech, Slovak, Russian, Ukrainian, Sorbian, Bosnian/Croatian/Serbian, Bulgarian)? *</label>
+        <select id="q-slavic">
+          <option value="">-- Select --</option>
+          <option value="none">No, none at all</option>
+          <option value="minimal">Minimal (only a few isolated words)</option>
+          <option value="basic_or_higher">Yes (A1 / basic knowledge or higher)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="q-slavic-detail">If yes/minimal, please specify which Slavic language(s):</label>
+        <input type="text" id="q-slavic-detail" placeholder="Leave blank if none" />
+      </div>
+
+      <div class="form-group">
+        <label for="q-sensory">6. Do you have normal (or corrected-to-normal) vision and unimpaired hearing? *</label>
+        <select id="q-sensory">
+          <option value="">-- Select --</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="q-audio-env">7. Are you wearing headphones/earphones in a quiet environment right now? *</label>
+        <select id="q-audio-env">
+          <option value="">-- Select --</option>
+          <option value="yes_headphones">Yes, wearing headphones/earphones in a quiet room</option>
+          <option value="speakers_quiet">No headphones, using computer speakers in a quiet room</option>
+          <option value="noisy">No, I am in a noisy environment</option>
+        </select>
+      </div>
+
+      <div id="survey-error" class="error-msg">Please complete all required (*) fields (Age must be 18+).</div>
+      <button id="survey-submit" class="primary-btn" type="button">Save &amp; Start Experiment</button>
+    </div>
+  `,
+  on_load: function() {
+    document.getElementById('survey-submit').addEventListener('click', () => {
+      const age = document.getElementById('q-age').value.trim();
+      const gender = document.getElementById('q-gender').value;
+      const l1 = document.getElementById('q-l1').value.trim();
+      const otherLangs = document.getElementById('q-other-langs').value.trim();
+      const slavic = document.getElementById('q-slavic').value;
+      const slavicDetail = document.getElementById('q-slavic-detail').value.trim();
+      const sensory = document.getElementById('q-sensory').value;
+      const audioEnv = document.getElementById('q-audio-env').value;
+
+      if (!age || Number(age) < 18 || !gender || !l1 || !slavic || !sensory || !audioEnv) {
+        document.getElementById('survey-error').style.display = 'block';
+        return;
+      }
+
+      // Attach participant demographics to all subsequent rows for easy R/lme4 analysis
+      jsPsych.data.addProperties({
+        age: Number(age),
+        gender: gender,
+        native_language: l1,
+        other_languages: otherLangs,
+        slavic_knowledge: slavic,
+        slavic_detail: slavicDetail,
+        normal_vision_hearing: sensory,
+        audio_environment: audioEnv
+      });
+
+      jsPsych.finishTrial({
+        phase: 'background_questionnaire'
+      });
+    });
+  }
+};
+
+/**
+ * ============================================================================
+ * 7. CRITERION LOOP BUILDER (100% Accuracy, Max 3 Attempts -> Hard Exit)
+ * ============================================================================
+ */
+function buildCriterionLoopSection({
+  stageName,
+  items,
+  gridSize,
+  testIntroText,
+  reviewIntroTextTemplate
+}) {
+  let attemptCount = 0;
+  let currentErrors = 0;
+  let shuffledTestItems = [];
+
+  const testSubTimeline = [];
+
+  // Intro screen before each test attempt
+  testSubTimeline.push({
+    type: jsPsychHtmlKeyboardResponse,
+    choices: [' '],
+    stimulus: () => {
+      attemptCount += 1;
+      currentErrors = 0;
+      shuffledTestItems = shuffleArray(items);
+      return `<div class="instruction-box">${testIntroText}</div>`;
+    },
+    data: { phase: `${stageName}_test_intro`, ignore_row: true }
+  });
+
+  // One grid trial + ITI per item in the criterion set
+  for (let idx = 0; idx < items.length; idx++) {
+    testSubTimeline.push(
+      makeGridTrial({
+        getTarget: () => shuffledTestItems[idx],
+        getPool: () => items,
+        gridSize: gridSize,
+        mode: 'test',
+        logData: false,
+        onTrialResult: (isCorrect) => {
+          if (!isCorrect) currentErrors += 1;
+        }
+      }),
+      makeFixationTrial()
+    );
+  }
+
+  // Evaluate criterion outcome at the end of the attempt
+  const evaluationTrial = {
+    type: jsPsychHtmlKeyboardResponse,
+    choices: "NO_KEYS",
+    trial_duration: 10,
+    stimulus: "",
+    on_finish: function(data) {
+      if (currentErrors === 0) {
+        data.phase = 'criterion_check';
+        data.criterion_stage = stageName;
+        data.criterion_attempts = attemptCount;
+        data.criterion_passed = true;
+      } else if (attemptCount >= STUDY_CONFIG.maxCriterionAttempts) {
+        data.phase = 'criterion_termination';
+        data.criterion_stage = stageName;
+        data.criterion_attempts = attemptCount;
+        data.final_attempt_errors = currentErrors;
+        data.criterion_passed = false;
+        experimentAborted = true;
+      } else {
+        data.phase = 'criterion_retry_flag';
+        data.ignore_row = true;
+      }
+    }
+  };
+  testSubTimeline.push(evaluationTrial);
+
+  // Conditional single-item review if failed AND attempts < 3
+  const reviewTimeline = [
+    {
+      type: jsPsychHtmlKeyboardResponse,
+      choices: [' '],
+      stimulus: () => `<div class="instruction-box">${reviewIntroTextTemplate(currentErrors)}</div>`,
+      data: { phase: `${stageName}_review_intro`, ignore_row: true }
+    }
+  ];
+  for (let idx = 0; idx < items.length; idx++) {
+    reviewTimeline.push(
+      makeSingleItemExposureTrial(() => items[idx]),
+      makeFixationTrial()
+    );
+  }
+
+  testSubTimeline.push({
+    timeline: reviewTimeline,
+    conditional_function: () => (currentErrors > 0 && attemptCount < STUDY_CONFIG.maxCriterionAttempts && !experimentAborted)
+  });
+
+  // Conditional polite hard-exit screen if failed on attempt 3
+  testSubTimeline.push({
+    timeline: [
+      {
+        type: jsPsychHtmlKeyboardResponse,
+        choices: [' '],
+        stimulus: `<div class="instruction-box">Thank you for your participation!\n\nThe session has now ended.\nPress SPACE to save and close.</div>`,
+        on_finish: () => {
+          jsPsych.endExperiment("Thank you for your participation! You may now close this window.");
+        }
+      }
+    ],
+    conditional_function: () => experimentAborted
+  });
+
+  return {
+    timeline: testSubTimeline,
+    loop_function: () => (currentErrors > 0 && attemptCount < STUDY_CONFIG.maxCriterionAttempts && !experimentAborted)
+  };
+}
+
+/**
+ * ============================================================================
+ * 8. BACKWARD DIGIT SPAN (2 Trials per Level, Spans 3 to 9)
+ * ============================================================================
+ */
+function buildDigitSpanSection() {
+  let spanLength = 3;
+  let maxSpanAchieved = 0;
+  let totalCorrectTrials = 0;
+  let successesAtLevel = 0;
+  let currentSeq = [];
+  let lastTrialCorrect = false;
+  let keepRunningSpan = true;
+
+  function makeSingleSpanAttempt(attemptNum) {
+    return [
+      // Generate non-repeating digit sequence
+      {
+        type: jsPsychHtmlKeyboardResponse,
+        choices: "NO_KEYS",
+        trial_duration: 500,
+        stimulus: "",
+        on_start: () => {
+          if (attemptNum === 1) successesAtLevel = 0;
+          currentSeq = [];
+          while (currentSeq.length < spanLength) {
+            const d = String(Math.floor(Math.random() * 9) + 1);
+            if (currentSeq.length === 0 || currentSeq[currentSeq.length - 1] !== d) {
+              currentSeq.push(d);
+            }
+          }
+        },
+        data: { ignore_row: true }
+      },
+      // Flash digits sequentially (1000ms on, 500ms blank)
+      {
+        type: jsPsychHtmlKeyboardResponse,
+        choices: "NO_KEYS",
+        stimulus: `<div id="ds-digit-box" class="digit-display"></div>`,
+        on_load: () => {
+          const box = document.getElementById('ds-digit-box');
+          let idx = 0;
+          const showNext = () => {
+            if (idx >= currentSeq.length) {
+              jsPsych.finishTrial({ ignore_row: true });
+              return;
+            }
+            if (box) box.textContent = currentSeq[idx];
+            setTimeout(() => {
+              if (box) box.textContent = "";
+              setTimeout(() => {
+                idx += 1;
+                showNext();
+              }, 500);
+            }, 1000);
+          };
+          showNext();
+        }
+      },
+      // Typed reverse recall
+      {
+        type: jsPsychHtmlKeyboardResponse,
+        choices: "NO_KEYS",
+        stimulus: `
+          <div>
+            <div class="ds-prompt">Type backwards and press ENTER:</div>
+            <div id="ds-resp-box" class="ds-response"></div>
+          </div>
+        `,
+        on_load: () => {
+          let resp = "";
+          const respBox = document.getElementById('ds-resp-box');
+          const keyHandler = (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+              resp += e.key;
+              if (respBox) respBox.textContent = resp;
+            } else if (e.key === 'Backspace') {
+              resp = resp.slice(0, -1);
+              if (respBox) respBox.textContent = resp;
+            } else if (e.key === 'Enter' && resp.length > 0) {
+              window.removeEventListener('keydown', keyHandler);
+              const correctReversed = [...currentSeq].reverse().join('');
+              const isCorrect = (resp === correctReversed);
+              lastTrialCorrect = isCorrect;
+              if (isCorrect) {
+                successesAtLevel += 1;
+                totalCorrectTrials += 1;
+              }
+              jsPsych.finishTrial({
+                phase: 'digit_span_trial',
+                span_length: spanLength,
+                span_attempt: attemptNum,
+                presented_sequence: currentSeq.join(''),
+                correct_response: correctReversed,
+                participant_response: resp,
+                is_correct: isCorrect
+              });
+            }
+          };
+          window.addEventListener('keydown', keyHandler);
+        }
+      },
+      // 1000ms Feedback
+      {
+        type: jsPsychHtmlKeyboardResponse,
+        choices: "NO_KEYS",
+        trial_duration: 1000,
+        stimulus: () => lastTrialCorrect
+          ? `<div class="ds-feedback-correct">Correct!</div>`
+          : `<div class="ds-feedback-incorrect">Incorrect.</div>`,
+        data: { ignore_row: true }
+      }
+    ];
+  }
+
+  const levelLoop = {
+    timeline: [
+      ...makeSingleSpanAttempt(1),
+      ...makeSingleSpanAttempt(2),
+      {
+        type: jsPsychHtmlKeyboardResponse,
+        choices: "NO_KEYS",
+        trial_duration: 10,
+        stimulus: "",
+        on_finish: (data) => {
+          data.ignore_row = true;
+          if (successesAtLevel >= 1) {
+            maxSpanAchieved = spanLength;
+            spanLength += 1;
+            if (spanLength > 9) keepRunningSpan = false;
+          } else {
+            keepRunningSpan = false;
+          }
+        }
+      }
+    ],
+    loop_function: () => keepRunningSpan
+  };
+
+  return [
+    makeShowTextTrial(
+      "Before we proceed with the next words, let's test your working memory!\n\n" +
+      "You will see numbers flash on the screen.\n" +
+      "Type them back in REVERSE order.\n\n" +
+      "Example: 1... 2... 3... -> type 321.\n\n" +
+      "Press SPACE to begin.",
+      "digit_span_intro"
+    ),
+    levelLoop,
+    {
+      type: jsPsychHtmlKeyboardResponse,
+      choices: "NO_KEYS",
+      trial_duration: 10,
+      stimulus: "",
+      on_finish: (data) => {
+        data.phase = 'digit_span_summary';
+        data.max_span_achieved = maxSpanAchieved;
+        data.digit_span_total_correct = totalCorrectTrials;
+      }
+    },
+    makeShowTextTrial(
+      "You have completed the memory task.\n\n" +
+      "You can take a short break if you want.\n\n" +
+      "Press SPACE to continue when you are ready.",
+      "digit_span_outro"
+    )
+  ];
+}
+
+/**
+ * ============================================================================
+ * 9. EXPERIMENTAL BLOCK BUILDER (FM & EE, Sublists 1 & 2, Word & SVO Tests)
+ * ============================================================================
+ */
+function buildExperimentalBlock(paradigm, sub1, sub2, masterList, svoList, blockNum) {
+  // Register paradigm ownership for Final Mixed SVO Test lookup
+  [...masterList, ...svoList].forEach(item => {
+    paradigmLookup[item.name] = paradigm;
+  });
+
+  const blockTimeline = [];
+  const mode = paradigm === 'EE' ? 'ee_learning' : 'fm_learning';
+
+  const introText = paradigm === 'FM'
+    ? `Block ${blockNum}: Word Learning\n\n` +
+      `In this section, you will learn new words without any visual hints.\n` +
+      `Look closely at all four pictures—they are arranged alongside ones you already know ` +
+      `so you can figure out the meaning of each new word.\n\n` +
+      `Listen carefully, then click the matching picture. We will test your memory of the words later.\n\n` +
+      `Press SPACE to begin.`
+    : `Block ${blockNum}: Word Learning\n\n` +
+      `In this section, a GREEN BORDER will indicate the picture associated with the word you hear.\n\n` +
+      `Listen carefully, try to remember the word, and click the highlighted picture. ` +
+      `We will test your memory of the words later.\n\n` +
+      `Press SPACE to begin.`;
+
+  const testIntroText = paradigm === 'FM'
+    ? `Learning phase complete!\n\n` +
+      `Now we will test your memory of ALL the new words from this block.\n` +
+      `Listen carefully and click the matching picture.\n\n` +
+      `Press SPACE to begin.`
+    : `Learning phase complete!\n\n` +
+      `Now we will test your memory of ALL the words from this block—this time WITHOUT the green border.\n` +
+      `Listen carefully and click the matching picture.\n\n` +
+      `Press SPACE to begin.`;
+
+  let familiarPool = [];
+  let exposureTracker = {};
+
+  const q1 = createPseudoRandomQueue(sub1, 2, 2);
+  const q2 = createPseudoRandomQueue(sub2, 2, 2);
+  const wordTestQ = shuffleArray(masterList);
+  const svoTestQ = shuffleArray(svoList);
+
+  // Reset local familiarPool strictly to pretrain_nouns at Block onset
+  blockTimeline.push({
+    type: jsPsychHtmlKeyboardResponse,
+    choices: [' '],
+    stimulus: `<div class="instruction-box">${introText}</div>`,
+    on_start: () => {
+      familiarPool = [...pretrain_nouns];
+      exposureTracker = {};
+    },
+    data: { phase: `B${blockNum}_${paradigm}_intro`, ignore_row: true }
+  });
+
+  // Sublist 1 Learning (14 trials)
+  q1.forEach(target => {
+    let currentExp = 1;
+    blockTimeline.push(
+      makeGridTrial({
+        getTarget: () => {
+          currentExp = (exposureTracker[target.name] || 0) + 1;
+          exposureTracker[target.name] = currentExp;
+          return target;
+        },
+        getPool: () => [...familiarPool],
+        gridSize: 4,
+        mode: mode,
+        logData: true,
+        phaseName: `B${blockNum}_${paradigm}_learn1`,
+        blockLabel: `Block_${blockNum}`,
+        getParadigmLabel: () => paradigm,
+        getExposureNum: () => currentExp,
+        onTrialResult: () => {
+          if (!familiarPool.some(w => w.name === target.name)) {
+            familiarPool.push(target);
+          }
+        }
+      }),
+      makeFixationTrial()
+    );
+  });
+
+  // Sublist 2 Learning (Seamless continuation, 14 trials)
+  q2.forEach(target => {
+    let currentExp = 1;
+    blockTimeline.push(
+      makeGridTrial({
+        getTarget: () => {
+          currentExp = (exposureTracker[target.name] || 0) + 1;
+          exposureTracker[target.name] = currentExp;
+          return target;
+        },
+        getPool: () => [...familiarPool],
+        gridSize: 4,
+        mode: mode,
+        logData: true,
+        phaseName: `B${blockNum}_${paradigm}_learn2`,
+        blockLabel: `Block_${blockNum}`,
+        getParadigmLabel: () => paradigm,
+        getExposureNum: () => currentExp,
+        onTrialResult: () => {
+          if (!familiarPool.some(w => w.name === target.name)) {
+            familiarPool.push(target);
+          }
+        }
+      }),
+      makeFixationTrial()
+    );
+  });
+
+  // Master List Word Test (14 trials)
+  blockTimeline.push(makeShowTextTrial(testIntroText, `B${blockNum}_${paradigm}_wordtest_intro`));
+  wordTestQ.forEach(target => {
+    blockTimeline.push(
+      makeGridTrial({
+        getTarget: () => target,
+        getPool: () => masterList,
+        gridSize: 4,
+        mode: 'standard_test',
+        logData: true,
+        phaseName: `B${blockNum}_${paradigm}_wordtest`,
+        blockLabel: `Block_${blockNum}`,
+        getParadigmLabel: () => paradigm,
+        getExposureNum: () => 1
+      }),
+      makeFixationTrial()
+    );
+  });
+
+  // SVO Sentence Phase (20 trials, uniform 2x3 grid)
+  blockTimeline.push(
+    makeShowTextTrial(
+      "Sentence Phase\n\n" +
+      "You will now hear sentences using the words you just learned.\n" +
+      "Listen carefully and click the matching picture out of the 6 on screen.\n\n" +
+      "Press SPACE to begin.",
+      `B${blockNum}_${paradigm}_svotest_intro`
+    )
+  );
+  svoTestQ.forEach(target => {
+    blockTimeline.push(
+      makeGridTrial({
+        getTarget: () => target,
+        getPool: () => svoList,
+        gridSize: 6,
+        mode: 'standard_test',
+        logData: true,
+        phaseName: `B${blockNum}_${paradigm}_svotest`,
+        blockLabel: `Block_${blockNum}`,
+        getParadigmLabel: () => paradigm,
+        getExposureNum: () => 1
+      }),
+      makeFixationTrial()
+    );
+  });
+
+  return blockTimeline;
+}
+
+/**
+ * ============================================================================
+ * 10. ASSEMBLE MASTER TIMELINE
+ * ============================================================================
+ */
+const masterTimeline = [];
+
+// 0. Preload all images & audio files up front so there is zero network lag mid-trial
+const allItems = [...pretrain_nouns, ...pretrain_svos, ...base_words, ...svo_list_1, ...svo_list_2];
+const allImages = [...new Set(allItems.map(x => x.image))];
+const allAudio  = [...new Set(allItems.map(x => x.audio))];
+
+masterTimeline.push(consentTrial);
+masterTimeline.push(questionnaireTrial);
+
+masterTimeline.push({
+  type: jsPsychPreload,
+  images: allImages,
+  audio: allAudio,
+  message: "<p style='font-size:1.2rem;'>Loading study images and audio files... Please wait a moment.</p>",
+  continue_after_error: true
+});
+
+masterTimeline.push({
+  type: jsPsychFullscreen,
+  fullscreen_mode: true,
+  message: "<p style='font-size:1.2rem;'>The experiment will now switch to full-screen mode.<br/>Please ensure your sound is turned on and comfortable.</p>",
+  button_label: "Enter Full Screen & Start"
+});
+
+// 1. Familiarization: Noun Exposure (2x, min_lag=2)
+masterTimeline.push(
+  makeShowTextTrial(
+    "Welcome!\n\n" +
+    "Thank you for participating in this word learning experiment.\n" +
+    "Please look at the pictures and listen carefully to the audio playing.\n" +
+    "Then CLICK the picture to continue.\n\n" +
+    "Press SPACE to begin.",
+    "pretrain_nouns_intro"
+  )
+);
+
+const pretrainNounQueue = createPseudoRandomQueue(pretrain_nouns, 2, 2);
+pretrainNounQueue.forEach(noun => {
+  masterTimeline.push(makeSingleItemExposureTrial(noun), makeFixationTrial());
+});
+
+// Noun 100% Criterion Loop (Max 3 Attempts -> Hard Exit)
+masterTimeline.push(
+  buildCriterionLoopSection({
+    stageName: 'pretrain_nouns',
+    items: pretrain_nouns,
+    gridSize: 4,
+    testIntroText: "Let's test what you learned!\n\nListen and click the correct picture out of the 4 pictures shown.\n\nPress SPACE to begin.",
+    reviewIntroTextTemplate: (errs) => `You made ${errs} mistake(s).\nLet's quickly review the words again.\n\nPress SPACE.`
+  })
+);
+
+// 2. Familiarization: SVO Exposure (2x, min_lag=2)
+masterTimeline.push(
+  makeShowTextTrial(
+    "Great!\n\n" +
+    "Now we will learn some SENTENCES including these new words.\n" +
+    "You will see a single picture and hear a sentence describing it.\n" +
+    "Listen carefully, then CLICK the picture.\n\n" +
+    "Press SPACE.",
+    "pretrain_svos_intro"
+  )
+);
+
+const pretrainSvoQueue = createPseudoRandomQueue(pretrain_svos, 2, 2);
+pretrainSvoQueue.forEach(svo => {
+  masterTimeline.push(makeSingleItemExposureTrial(svo), makeFixationTrial());
+});
+
+// SVO 100% Criterion Loop (Max 3 Attempts -> Hard Exit)
+masterTimeline.push(
+  buildCriterionLoopSection({
+    stageName: 'pretrain_svos',
+    items: pretrain_svos,
+    gridSize: 6,
+    testIntroText: "Let's test what you learned!\n\nYou will now see 6 pictures at once.\nListen to the sentence carefully and click the matching picture.\n\nPress SPACE to begin.",
+    reviewIntroTextTemplate: (errs) => `You made ${errs} mistake(s).\nLet's review the sentences one more time.\n\nPress SPACE.`
+  })
+);
+
+masterTimeline.push(
+  makeShowTextTrial("Practice complete!\n\nThe main experiment will now begin.\n\nPress SPACE to continue.")
+);
+
+// 3. Counterbalanced Group Assignment (Groups 1–4)
+let args1, args2;
+if (assignedGroup === '1') {
+  args1 = ['FM', sub_a1, sub_a2, list_a, svo_list_1, 1];
+  args2 = ['EE', sub_b1, sub_b2, list_b, svo_list_2, 2];
+} else if (assignedGroup === '2') {
+  args1 = ['FM', sub_b1, sub_b2, list_b, svo_list_2, 1];
+  args2 = ['EE', sub_a1, sub_a2, list_a, svo_list_1, 2];
+} else if (assignedGroup === '3') {
+  args1 = ['EE', sub_a1, sub_a2, list_a, svo_list_1, 1];
+  args2 = ['FM', sub_b1, sub_b2, list_b, svo_list_2, 2];
+} else {
+  args1 = ['EE', sub_b1, sub_b2, list_b, svo_list_2, 1];
+  args2 = ['FM', sub_a1, sub_a2, list_a, svo_list_1, 2];
+}
+
+// Block 1
+masterTimeline.push(...buildExperimentalBlock(...args1));
+
+// Backward Digit Span (2 trials per level)
+masterTimeline.push(...buildDigitSpanSection());
+
+// Pre-Block-2 Baseline Booster (Max 3 Attempts -> Hard Exit)
+masterTimeline.push(
+  buildCriterionLoopSection({
+    stageName: 'baseline_booster',
+    items: pretrain_nouns,
+    gridSize: 4,
+    testIntroText: "Quick Warm-Up!\n\nBefore starting the second block, let's quickly refresh the 6 practice words from the beginning.\nListen and click the matching picture.\n\nPress SPACE to begin.",
+    reviewIntroTextTemplate: (errs) => `You missed ${errs} word(s).\nLet's quickly review them once.\n\nPress SPACE.`
+  })
+);
+
+// Block 2
+masterTimeline.push(...buildExperimentalBlock(...args2));
+
+// 4. Final Mixed SVO Test (10 random from List A + 10 random from List B)
+masterTimeline.push(
+  makeShowTextTrial(
+    "Final Stage!\n\n" +
+    "You will now be tested on 20 sentences from the entire experiment.\n\n" +
+    "Press SPACE to begin.",
+    "final_mixed_svo_intro"
+  )
+);
+
+const finalSvoQueue = shuffleArray([...sampleArray(svo_list_1, 10), ...sampleArray(svo_list_2, 10)]);
+const combinedSvoPool = [...svo_list_1, ...svo_list_2];
+
+finalSvoQueue.forEach(target => {
+  masterTimeline.push(
+    makeGridTrial({
+      getTarget: () => target,
+      getPool: () => combinedSvoPool,
+      gridSize: 6,
+      mode: 'standard_test',
+      logData: true,
+      phaseName: 'Final_Mixed_SVO_Test',
+      blockLabel: 'Final_Mixed',
+      getParadigmLabel: () => paradigmLookup[target.name] || 'NA',
+      getExposureNum: () => 1
+    }),
+    makeFixationTrial()
+  );
+});
+
+// Exit Fullscreen & Final Screen
+masterTimeline.push({
+  type: jsPsychFullscreen,
+  fullscreen_mode: false
+});
+
+masterTimeline.push(
+  makeShowTextTrial(
+    "Experiment Complete!\n\n" +
+    "Thank you for your participation.\n\n" +
+    "Press SPACE to save your data and finish.",
+    "experiment_complete"
+  )
+);
+
+// Start Experiment
+jsPsych.run(masterTimeline);
+</script>
+</body>
+</html>
