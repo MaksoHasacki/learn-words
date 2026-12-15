@@ -39,7 +39,7 @@
 
     /* Consent & Survey Containers */
     .form-card {
-      max-width: 760px;
+      max-width: 780px;
       margin: 2rem auto;
       padding: 2rem 2.5rem;
       background: #ffffff;
@@ -57,6 +57,14 @@
       padding-bottom: 0.6rem;
     }
 
+    .incentive-callout {
+      background: #eef6ff;
+      border-left: 4px solid #1f4e79;
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      margin: 1rem 0;
+    }
+
     .form-group {
       margin-bottom: 1.15rem;
     }
@@ -68,6 +76,7 @@
     }
 
     .form-group input[type="text"],
+    .form-group input[type="email"],
     .form-group input[type="number"],
     .form-group select,
     .form-group textarea {
@@ -194,14 +203,14 @@
       display: grid;
       grid-template-columns: repeat(2, 30vh);
       grid-template-rows: repeat(2, 30vh);
-      gap: 10vh; /* Centers at (-0.2, 0.2), (0.2, 0.2), etc. */
+      gap: 10vh;
     }
 
     .stim-grid-6 {
       display: grid;
       grid-template-columns: repeat(3, 32vh);
       grid-template-rows: repeat(2, 32vh);
-      gap: 3vh; /* Uniform 0.03vh spacing matching pos_6 (-0.35, 0, +0.35) x (+/-0.175) */
+      gap: 3vh;
     }
 
     .grid-cell {
@@ -272,46 +281,46 @@
 /**
  * ============================================================================
  * 1. STUDY CONFIGURATION & EDITABLE CONSENT / QUESTIONNAIRE TEXT
- *    Edit the text below at any time without touching the experiment engine!
  * ============================================================================
  */
 const STUDY_CONFIG = {
-  experimentName: "FM_EE_Master_v6_Web",
-  maxCriterionAttempts: 3,
+  experimentName: "FM_EE_Master_v7_Web",
   previewDurationMs: 1500,
   itiDurationMs: 500,
 
-  // Optional OSF DataPipe endpoint (leave empty "" for automatic local CSV download,
-  // or paste your free OSF DataPipe experiment ID here to auto-save to OSF online!)
+  // Maximum consecutive SVO test trials allowed with the same grammatical subject
+  // (2 = a subject may appear at most twice in a row, never 3+ times; change to 1 to forbid any back-to-back repeats)
+  maxConsecutiveSvoSubject: 2,
+
+  // DataPipe experiment ID (leave "" to fall back to local CSV download)
   osfDataPipeExperimentId: "MEkL9Km5X0ZF",
 
-  // Editable Informed Consent Content (Updated Pilot Version)
+  // Editable Informed Consent Content (Updated 2-Session + Personalized Feedback Version)
   consent: {
     title: "Informed Consent to Participate in Research",
-    studyTitle: "The Impact of Inference-Based Learning on Novel Word Retention and Syntactic Integration in Adults (Pilot Study)",
-    researcherInfo: "Principal Investigator: Maximilian Hassatzky (maximilian.hassatzky@gmail.com) | Institution: Universitat de Barcelona | Version: 2.0 (December 2026)",
+    studyTitle: "The Impact of Inference-Based Learning on Novel Word Retention and Syntactic Integration in Adults",
+    researcherInfo: "Principal Investigator: Maximilian Hassatzky ([Your Email]) | Institution: Universitat de Barcelona | Version: 2.1 (December 2026)",
     paragraphs: [
-      "You are invited to take part in a pilot research study about how adults learn new words. We want to understand how different ways of learning new words affect your ability to remember them and understand sentences using them. This study is conducted as part of a research project at the Universitat de Barcelona.",
-      "ELIGIBILITY: You can take part if you are between 18 and 40 years old, have no known history of impaired hearing or vision or learning disabilities, and have no knowledge of Lower Sorbian or any other Slavic language.",
-      "WHAT WILL HAPPEN: This is a single-session web-based pilot study taking approximately 20–30 minutes. If you agree to participate, you will: (1) complete a brief background and language survey, (2) complete a practice phase and two main word- and sentence-matching blocks where you see pictures and hear spoken words and sentences on your computer screen, and (3) complete a short backward number-memory task.",
-      "RISKS, COMPENSATION & BENEFITS: There are no physical risks. Mild mental fatigue or frustration during unfamiliar word tasks is normal. Because this is an online study, there is a minimal risk of a data breach, which we minimize by using secure web protocols. There is no payment or course credit, and no direct personal benefit, though your participation helps advance research on language learning.",
-      "VOLUNTARY PARTICIPATION & WITHDRAWAL: Taking part is 100% voluntary. You can stop at any time by closing your browser window. If you stop before finishing, no completed session record is submitted; once your data is submitted at the end, it cannot be removed because it is stored without your name or identifying details.",
-      "PRIVACY & DATA MANAGEMENT: We do not collect your name, IP address, or other directly identifying information; your session is assigned a random ID number. Anonymized data is collected through our experiment pipeline and may be shared with other researchers or posted on the Open Science Framework (OSF) to verify results. All research data will be destroyed 5 years after the study is completed.",
-      "CONTACT INFORMATION: For questions about the study, contact Maximilian Hassatzky at maximilian.hassatzky@gmail.com. For questions about your rights as a participant, contact the Universitat de Barcelona Bioethics Commission (CBUB) at cbub@ub.edu."
+      "You are invited to take part in a research study about how adults learn new words. We want to understand how different mental strategies for figuring out word meanings affect people's ability to remember words and understand sentences later. This study is conducted as part of a research project at the Universitat de Barcelona.",
+      "ELIGIBILITY: You can take part if you are between 18 and 40 years old, have no known history of impaired hearing/vision or learning disabilities, and have no knowledge of Lower Sorbian or any other Slavic language.",
+      "WHAT WILL HAPPEN: This web-based study consists of two parts: (1) Today's main session (approximately 25–30 minutes), where you will complete a brief background survey, a practice phase, two word- and sentence-matching blocks with pictures and audio, and a short backward number-memory task; and (2) A very quick 3-minute follow-up vocabulary check sent to you via email 1 week later.",
+      "PERSONALIZED FEEDBACK & BENEFITS: There is no monetary payment or course credit. However, if you complete the quick 3-minute follow-up test after one week, you will receive your individual test scores along with personalized feedback on your language-learning performance and working memory abilities! Your participation also helps advance scientific research on adult language learning.",
+      "RISKS & REQUIREMENTS: Please complete this session on a laptop or desktop computer in a quiet room, preferably wearing headphones. There are no physical risks; mild mental fatigue during unfamiliar language tasks is normal.",
+      "PRIVACY, DATA PROTECTION (GDPR) & VOLUNTARY WITHDRAWAL: Taking part is voluntary and you may stop at any time by closing your browser window. We do not collect your IP address. Your name and email address are collected strictly to send your 1-week follow-up test link, connect your Session 1 and Session 2 responses via a random 6-digit participant ID, and send your personalized feedback. As soon as follow-up collection and feedback delivery are finished, your name and email address will be permanently deleted by the researcher so your dataset is completely anonymized. You may request deletion of your data at any time prior to this anonymization step. Anonymized research data may be shared on the Open Science Framework (OSF) to verify scientific results and will be destroyed 5 years after study completion.",
+      "CONTACT INFORMATION: For questions about the study or data withdrawal, contact Maximilian Hassatzky at [Your Email]. For questions about your rights as a participant, contact the Universitat de Barcelona Bioethics Commission (CBUB) at [CBUB Contact Info]."
     ],
-    checkboxLabel: "I confirm that I have read this information, am at least 18 years old (and between 18 and 40 for this study), meet the eligibility criteria above, and voluntarily agree to take part."
+    checkboxLabel: "I confirm that I have read this information, am between 18 and 40 years old, meet the eligibility criteria, and voluntarily agree to take part in this study."
   },
 
-  // Editable Background Questionnaire Labels
   questionnaire: {
     title: "Brief Background Questionnaire",
-    subtitle: "Please answer a few quick questions before we begin."
+    subtitle: "Please fill out these short background details before starting. Your name and email are kept strictly confidential and deleted after your 1-week follow-up feedback is sent."
   }
 };
 
 /**
  * ============================================================================
- * 2. STIMULUS DICTIONARIES (1:1 Match with Final_v6.py)
+ * 2. STIMULUS DICTIONARIES & SVO SUBJECT TAGS
  * ============================================================================
  */
 const pretrain_nouns = [
@@ -329,7 +338,8 @@ const pretrain_svos = Array.from({ length: 10 }, (_, idx) => {
     name: `pre_svo_${i}`,
     image: `stimuli/pictures/pre/0_${i}.jpg`,
     audio: `stimuli/audio/0_${i}.wav`,
-    list_id: 'Pretrain'
+    list_id: 'Pretrain',
+    subject: 'pretrain_svo'
   };
 });
 
@@ -379,13 +389,32 @@ const sub_b1 = base_words.filter(w => list_b1_names.includes(w.name));
 const sub_b2 = base_words.filter(w => list_b2_names.includes(w.name));
 const list_b = [...sub_b1, ...sub_b2];
 
+// Grammatical Subject Mapping for List A SVOs (1_1 to 1_20):
+// Boy: 1..5, 16 | Woman: 6..10, 15 | Dog: 11..14 | Cow: 17..20
+function getListASvoSubject(i) {
+  if ((i >= 1 && i <= 5) || i === 16) return 'boy';
+  if ((i >= 6 && i <= 10) || i === 15) return 'woman';
+  if (i >= 11 && i <= 14) return 'dog';
+  return 'cow'; // 17..20
+}
+
+// Grammatical Subject Mapping for List B SVOs (2_1 to 2_20):
+// Girl: 1..5 | Man: 6..11 | Horse: 12..16 | Monkey: 17..20
+function getListBSvoSubject(i) {
+  if (i >= 1 && i <= 5) return 'girl';
+  if (i >= 6 && i <= 11) return 'man';
+  if (i >= 12 && i <= 16) return 'horse';
+  return 'monkey'; // 17..20
+}
+
 const svo_list_1 = Array.from({ length: 20 }, (_, idx) => {
   const i = idx + 1;
   return {
     name: `svo_1_${i}`,
     image: `stimuli/pictures/list_A_SVO/1_${i}.png`,
-    audio: `stimuli/audio/1_{i}.wav`.replace('{i}', i),
-    list_id: 'List_A'
+    audio: `stimuli/audio/1_${i}.wav`,
+    list_id: 'List_A',
+    subject: getListASvoSubject(i)
   };
 });
 
@@ -394,14 +423,15 @@ const svo_list_2 = Array.from({ length: 20 }, (_, idx) => {
   return {
     name: `svo_2_${i}`,
     image: `stimuli/pictures/list_B_SVO/2_${i}.png`,
-    audio: `stimuli/audio/2_{i}.wav`.replace('{i}', i),
-    list_id: 'List_B'
+    audio: `stimuli/audio/2_${i}.wav`,
+    list_id: 'List_B',
+    subject: getListBSvoSubject(i)
   };
 });
 
 /**
  * ============================================================================
- * 3. HELPER UTILITIES & RANDOMIZATION
+ * 3. HELPER UTILITIES & CONSTRAINED RANDOMIZATION
  * ============================================================================
  */
 function shuffleArray(arr) {
@@ -418,6 +448,7 @@ function sampleArray(arr, k) {
 }
 
 function createPseudoRandomQueue(items, nExposures = 2, minLag = 2) {
+  if (nExposures <= 1) return shuffleArray(items);
   const maxAttempts = 5000;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     let repeated = [];
@@ -441,6 +472,32 @@ function createPseudoRandomQueue(items, nExposures = 2, minLag = 2) {
   return shuffleArray(fallback);
 }
 
+/**
+ * Shuffles an SVO array such that the same grammatical `subject` never appears
+ * more than `maxConsecutive` times in a row (default = 2, so 3 in a row is impossible).
+ */
+function shuffleSvoWithSubjectConstraint(items, maxConsecutive = 2) {
+  const maxAttempts = 10000;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const candidate = shuffleArray(items);
+    let runLength = 1;
+    let valid = true;
+    for (let i = 1; i < candidate.length; i++) {
+      if (candidate[i].subject && candidate[i].subject === candidate[i - 1].subject) {
+        runLength += 1;
+        if (runLength > maxConsecutive) {
+          valid = false;
+          break;
+        }
+      } else {
+        runLength = 1;
+      }
+    }
+    if (valid) return candidate;
+  }
+  return shuffleArray(items);
+}
+
 // Parse URL params (?participant=P01&group=2) or auto-assign
 const urlParams = new URLSearchParams(window.location.search);
 const participantId = urlParams.get('participant') || String(Math.floor(100000 + Math.random() * 900000));
@@ -450,7 +507,6 @@ const assignedGroup = ['1', '2', '3', '4'].includes(urlGroup)
   : String(Math.floor(Math.random() * 4) + 1);
 
 const paradigmLookup = {};
-let experimentAborted = false;
 
 /**
  * ============================================================================
@@ -462,7 +518,6 @@ const jsPsych = initJsPsych({
     const csvData = jsPsych.data.get().csv();
     const fileName = `${participantId}_${STUDY_CONFIG.experimentName}_group${assignedGroup}.csv`;
 
-    // 1. If OSF DataPipe is configured, upload automatically
     if (STUDY_CONFIG.osfDataPipeExperimentId) {
       try {
         await fetch("https://pipe.jspsych.org/api/data/", {
@@ -475,14 +530,12 @@ const jsPsych = initJsPsych({
           })
         });
       } catch (err) {
-        console.error("OSF DataPipe upload failed, falling back to local download:", err);
+        console.error("DataPipe upload failed, falling back to local download:", err);
         triggerLocalDownload(csvData, fileName);
       }
     } else if (typeof psychoJS !== "undefined") {
-      // Pavlovia PsychoJS wrapper hook if hosted via Pavlovia jsPsych plugin
       console.log("Pavlovia session finished.");
     } else {
-      // Fallback: automatic browser CSV download (great for testing & local laptop use)
       triggerLocalDownload(csvData, fileName);
     }
   }
@@ -503,7 +556,8 @@ function triggerLocalDownload(csvString, filename) {
 jsPsych.data.addProperties({
   participant: participantId,
   group: assignedGroup,
-  experiment_version: '6.0_jsPsych'
+  session: 1,
+  experiment_version: '7.0_jsPsych'
 });
 
 /**
@@ -530,7 +584,7 @@ function makeFixationTrial() {
   };
 }
 
-function makeSingleItemExposureTrial(targetFn) {
+function makeSingleItemExposureTrial(targetFn, phaseLabel = 'familiarization_exposure') {
   return {
     type: jsPsychHtmlKeyboardResponse,
     stimulus: () => {
@@ -568,7 +622,6 @@ function makeSingleItemExposureTrial(targetFn) {
         });
       }, STUDY_CONFIG.previewDurationMs);
 
-      // Fresh pointerdown ("edge-triggered") after audio offset
       if (imgEl) {
         imgEl.addEventListener('pointerdown', () => {
           if (!canClick) return;
@@ -576,7 +629,7 @@ function makeSingleItemExposureTrial(targetFn) {
           clearTimeout(hintTimeout);
           audioObj.pause();
           jsPsych.finishTrial({
-            phase: 'familiarization_exposure',
+            phase: phaseLabel,
             target_name: target.name,
             list_id: target.list_id
           });
@@ -658,7 +711,6 @@ function makeGridTrial({
       }, STUDY_CONFIG.previewDurationMs);
 
       cells.forEach(cell => {
-        // pointerdown enforces fresh press (cannot hold button across trials)
         cell.addEventListener('pointerdown', () => {
           if (!responsesUnlocked) return;
 
@@ -688,6 +740,7 @@ function makeGridTrial({
             exposure_num: getExposureNum(),
             pool_size: pool.length,
             target_name: target.name,
+            target_subject: target.subject || 'NA',
             clicked_name: clickedName,
             distractors: distractors.map(d => d.name).join(', '),
             is_correct: isCorrect,
@@ -714,7 +767,13 @@ const consentTrial = {
   type: jsPsychHtmlKeyboardResponse,
   choices: "NO_KEYS",
   stimulus: () => {
-    const paragraphsHtml = STUDY_CONFIG.consent.paragraphs.map(p => `<p>${p}</p>`).join('');
+    const paragraphsHtml = STUDY_CONFIG.consent.paragraphs.map((p, idx) => {
+      if (idx === 3) {
+        return `<div class="incentive-callout"><strong>Personalized Scores &amp; Feedback Included:</strong><br/>${p.replace(/^PERSONALIZED FEEDBACK & BENEFITS:\s*/i, '')}</div>`;
+      }
+      return `<p>${p}</p>`;
+    }).join('');
+
     return `
       <div class="form-card">
         <h2>${STUDY_CONFIG.consent.title}</h2>
@@ -727,8 +786,8 @@ const consentTrial = {
         </label>
         <div id="consent-error" class="error-msg">Please check the consent box above if you wish to participate.</div>
         <div>
-          <button id="consent-continue" class="primary-btn" type="button">I Consent &mdash; Continue</button>
-          <button id="consent-decline" class="secondary-btn" type="button">Decline &amp; Exit</button>
+          <button id="consent-continue" class="primary-btn" type="button">I Agree &mdash; Continue</button>
+          <button id="consent-decline" class="secondary-btn" type="button">I Do Not Agree &amp; Exit</button>
         </div>
       </div>
     `;
@@ -748,7 +807,6 @@ const consentTrial = {
     });
 
     document.getElementById('consent-decline').addEventListener('click', () => {
-      experimentAborted = true;
       jsPsych.endExperiment("You have declined consent. Thank you for your time—you may now close this tab.");
     });
   }
@@ -763,12 +821,22 @@ const questionnaireTrial = {
       <p style="color:#555;margin-top:-0.4rem;">${STUDY_CONFIG.questionnaire.subtitle}</p>
 
       <div class="form-group">
-        <label for="q-age">1. Age (in years) *</label>
+        <label for="q-name">1. Name (or preferred name / initials for your feedback report) *</label>
+        <input type="text" id="q-name" placeholder="e.g., Alex M." />
+      </div>
+
+      <div class="form-group">
+        <label for="q-email">2. Email Address (to send your 3-minute 1-week follow-up link &amp; personalized scores) *</label>
+        <input type="email" id="q-email" placeholder="name@example.com" />
+      </div>
+
+      <div class="form-group">
+        <label for="q-age">3. Age (in years) *</label>
         <input type="number" id="q-age" min="18" max="99" placeholder="e.g., 23" />
       </div>
 
       <div class="form-group">
-        <label for="q-gender">2. Gender *</label>
+        <label for="q-gender">4. Gender *</label>
         <select id="q-gender">
           <option value="">-- Select --</option>
           <option value="female">Female</option>
@@ -779,17 +847,17 @@ const questionnaireTrial = {
       </div>
 
       <div class="form-group">
-        <label for="q-l1">3. Native language(s) (grown up speaking before age 6) *</label>
+        <label for="q-l1">5. Native language(s) (grown up speaking before age 6) *</label>
         <input type="text" id="q-l1" placeholder="e.g., Spanish, Catalan, German..." />
       </div>
 
       <div class="form-group">
-        <label for="q-other-langs">4. Other languages you speak and approximate level (e.g., English C1, French A2)</label>
+        <label for="q-other-langs">6. Other languages you speak and approximate level (e.g., English C1, French A2)</label>
         <input type="text" id="q-other-langs" placeholder="List any additional languages..." />
       </div>
 
       <div class="form-group">
-        <label for="q-slavic">5. Do you have any knowledge of or exposure to a Slavic language (e.g., Polish, Czech, Slovak, Russian, Ukrainian, Sorbian, Bosnian/Croatian/Serbian, Bulgarian)? *</label>
+        <label for="q-slavic">7. Do you have any knowledge of or exposure to a Slavic language (e.g., Polish, Czech, Slovak, Russian, Ukrainian, Sorbian, Bosnian/Croatian/Serbian, Bulgarian)? *</label>
         <select id="q-slavic">
           <option value="">-- Select --</option>
           <option value="none">No, none at all</option>
@@ -804,7 +872,7 @@ const questionnaireTrial = {
       </div>
 
       <div class="form-group">
-        <label for="q-sensory">6. Do you have normal (or corrected-to-normal) vision and unimpaired hearing? *</label>
+        <label for="q-sensory">8. Do you have normal (or corrected-to-normal) vision and unimpaired hearing? *</label>
         <select id="q-sensory">
           <option value="">-- Select --</option>
           <option value="yes">Yes</option>
@@ -813,7 +881,7 @@ const questionnaireTrial = {
       </div>
 
       <div class="form-group">
-        <label for="q-audio-env">7. Are you wearing headphones/earphones in a quiet environment right now? *</label>
+        <label for="q-audio-env">9. Are you wearing headphones/earphones in a quiet environment right now? *</label>
         <select id="q-audio-env">
           <option value="">-- Select --</option>
           <option value="yes_headphones">Yes, wearing headphones/earphones in a quiet room</option>
@@ -822,12 +890,20 @@ const questionnaireTrial = {
         </select>
       </div>
 
-      <div id="survey-error" class="error-msg">Please complete all required (*) fields (Age must be 18+).</div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="q-email-consent" />
+        <span>I confirm that the researcher may contact me via email in approximately one week with the link to the 3-minute follow-up test (and to send my personalized test scores and learning/memory feedback afterward). *</span>
+      </label>
+
+      <div id="survey-error" class="error-msg">Please complete all required (*) fields with a valid email address (Age must be 18+) and check the email permission box.</div>
       <button id="survey-submit" class="primary-btn" type="button">Save &amp; Start Experiment</button>
     </div>
   `,
   on_load: function() {
     document.getElementById('survey-submit').addEventListener('click', () => {
+      const pName = document.getElementById('q-name').value.trim();
+      const pEmail = document.getElementById('q-email').value.trim();
+      const emailConsent = document.getElementById('q-email-consent').checked;
       const age = document.getElementById('q-age').value.trim();
       const gender = document.getElementById('q-gender').value;
       const l1 = document.getElementById('q-l1').value.trim();
@@ -837,12 +913,19 @@ const questionnaireTrial = {
       const sensory = document.getElementById('q-sensory').value;
       const audioEnv = document.getElementById('q-audio-env').value;
 
-      if (!age || Number(age) < 18 || !gender || !l1 || !slavic || !sensory || !audioEnv) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (
+        !pName ||
+        !emailRegex.test(pEmail) ||
+        !emailConsent ||
+        !age || Number(age) < 18 ||
+        !gender || !l1 || !slavic || !sensory || !audioEnv
+      ) {
         document.getElementById('survey-error').style.display = 'block';
         return;
       }
 
-      // Attach participant demographics to all subsequent rows for easy R/lme4 analysis
+      // Attach non-identifying demographic covariates to all rows for R/lme4 analysis
       jsPsych.data.addProperties({
         age: Number(age),
         gender: gender,
@@ -854,8 +937,12 @@ const questionnaireTrial = {
         audio_environment: audioEnv
       });
 
+      // Store personal contact info ONLY on this single row so anonymization is clean and fast
       jsPsych.finishTrial({
-        phase: 'background_questionnaire'
+        phase: 'background_questionnaire',
+        participant_name: pName,
+        participant_email: pEmail,
+        email_contact_consent: emailConsent
       });
     });
   }
@@ -863,119 +950,52 @@ const questionnaireTrial = {
 
 /**
  * ============================================================================
- * 7. CRITERION LOOP BUILDER (100% Accuracy, Max 3 Attempts -> Hard Exit)
+ * 7. STANDARDIZED PRE-TRAINING & BOOSTER BUILDERS (Identical Exposure History)
  * ============================================================================
  */
-function buildCriterionLoopSection({
-  stageName,
+function buildStandardizedExposureAndTestStage({
+  exposureIntroText,
+  exposurePhaseName,
   items,
-  gridSize,
+  nExposures,
   testIntroText,
-  reviewIntroTextTemplate
+  testPhaseName,
+  blockLabel,
+  gridSize
 }) {
-  let attemptCount = 0;
-  let currentErrors = 0;
-  let shuffledTestItems = [];
+  const stageTimeline = [];
 
-  const testSubTimeline = [];
+  stageTimeline.push(makeShowTextTrial(exposureIntroText, `${exposurePhaseName}_intro`));
 
-  // Intro screen before each test attempt
-  testSubTimeline.push({
-    type: jsPsychHtmlKeyboardResponse,
-    choices: [' '],
-    stimulus: () => {
-      attemptCount += 1;
-      currentErrors = 0;
-      shuffledTestItems = shuffleArray(items);
-      return `<div class="instruction-box">${testIntroText}</div>`;
-    },
-    data: { phase: `${stageName}_test_intro`, ignore_row: true }
+  const expQueue = createPseudoRandomQueue(items, nExposures, 2);
+  expQueue.forEach(item => {
+    stageTimeline.push(
+      makeSingleItemExposureTrial(item, exposurePhaseName),
+      makeFixationTrial()
+    );
   });
 
-  // One grid trial + ITI per item in the criterion set
-  for (let idx = 0; idx < items.length; idx++) {
-    testSubTimeline.push(
+  stageTimeline.push(makeShowTextTrial(testIntroText, `${testPhaseName}_intro`));
+
+  const testQueue = shuffleArray(items);
+  testQueue.forEach(target => {
+    stageTimeline.push(
       makeGridTrial({
-        getTarget: () => shuffledTestItems[idx],
+        getTarget: () => target,
         getPool: () => items,
         gridSize: gridSize,
-        mode: 'test',
-        logData: false,
-        onTrialResult: (isCorrect) => {
-          if (!isCorrect) currentErrors += 1;
-        }
+        mode: 'standard_test',
+        logData: true,
+        phaseName: testPhaseName,
+        blockLabel: blockLabel,
+        getParadigmLabel: () => 'Pretrain',
+        getExposureNum: () => 1
       }),
       makeFixationTrial()
     );
-  }
-
-  // Evaluate criterion outcome at the end of the attempt
-  const evaluationTrial = {
-    type: jsPsychHtmlKeyboardResponse,
-    choices: "NO_KEYS",
-    trial_duration: 10,
-    stimulus: "",
-    on_finish: function(data) {
-      if (currentErrors === 0) {
-        data.phase = 'criterion_check';
-        data.criterion_stage = stageName;
-        data.criterion_attempts = attemptCount;
-        data.criterion_passed = true;
-      } else if (attemptCount >= STUDY_CONFIG.maxCriterionAttempts) {
-        data.phase = 'criterion_termination';
-        data.criterion_stage = stageName;
-        data.criterion_attempts = attemptCount;
-        data.final_attempt_errors = currentErrors;
-        data.criterion_passed = false;
-        experimentAborted = true;
-      } else {
-        data.phase = 'criterion_retry_flag';
-        data.ignore_row = true;
-      }
-    }
-  };
-  testSubTimeline.push(evaluationTrial);
-
-  // Conditional single-item review if failed AND attempts < 3
-  const reviewTimeline = [
-    {
-      type: jsPsychHtmlKeyboardResponse,
-      choices: [' '],
-      stimulus: () => `<div class="instruction-box">${reviewIntroTextTemplate(currentErrors)}</div>`,
-      data: { phase: `${stageName}_review_intro`, ignore_row: true }
-    }
-  ];
-  for (let idx = 0; idx < items.length; idx++) {
-    reviewTimeline.push(
-      makeSingleItemExposureTrial(() => items[idx]),
-      makeFixationTrial()
-    );
-  }
-
-  testSubTimeline.push({
-    timeline: reviewTimeline,
-    conditional_function: () => (currentErrors > 0 && attemptCount < STUDY_CONFIG.maxCriterionAttempts && !experimentAborted)
   });
 
-  // Conditional polite hard-exit screen if failed on attempt 3
-  testSubTimeline.push({
-    timeline: [
-      {
-        type: jsPsychHtmlKeyboardResponse,
-        choices: [' '],
-        stimulus: `<div class="instruction-box">Thank you for your participation!\n\nThe session has now ended.\nPress SPACE to save and close.</div>`,
-        on_finish: () => {
-          jsPsych.endExperiment("Thank you for your participation! You may now close this window.");
-        }
-      }
-    ],
-    conditional_function: () => experimentAborted
-  });
-
-  return {
-    timeline: testSubTimeline,
-    loop_function: () => (currentErrors > 0 && attemptCount < STUDY_CONFIG.maxCriterionAttempts && !experimentAborted)
-  };
+  return stageTimeline;
 }
 
 /**
@@ -994,7 +1014,6 @@ function buildDigitSpanSection() {
 
   function makeSingleSpanAttempt(attemptNum) {
     return [
-      // Generate non-repeating digit sequence
       {
         type: jsPsychHtmlKeyboardResponse,
         choices: "NO_KEYS",
@@ -1012,7 +1031,6 @@ function buildDigitSpanSection() {
         },
         data: { ignore_row: true }
       },
-      // Flash digits sequentially (1000ms on, 500ms blank)
       {
         type: jsPsychHtmlKeyboardResponse,
         choices: "NO_KEYS",
@@ -1037,7 +1055,6 @@ function buildDigitSpanSection() {
           showNext();
         }
       },
-      // Typed reverse recall
       {
         type: jsPsychHtmlKeyboardResponse,
         choices: "NO_KEYS",
@@ -1080,7 +1097,6 @@ function buildDigitSpanSection() {
           window.addEventListener('keydown', keyHandler);
         }
       },
-      // 1000ms Feedback
       {
         type: jsPsychHtmlKeyboardResponse,
         choices: "NO_KEYS",
@@ -1149,11 +1165,10 @@ function buildDigitSpanSection() {
 
 /**
  * ============================================================================
- * 9. EXPERIMENTAL BLOCK BUILDER (FM & EE, Sublists 1 & 2, Word & SVO Tests)
+ * 9. EXPERIMENTAL BLOCK BUILDER (FM & EE, Sublists 1 & 2, Word & Constrained SVO)
  * ============================================================================
  */
 function buildExperimentalBlock(paradigm, sub1, sub2, masterList, svoList, blockNum) {
-  // Register paradigm ownership for Final Mixed SVO Test lookup
   [...masterList, ...svoList].forEach(item => {
     paradigmLookup[item.name] = paradigm;
   });
@@ -1190,7 +1205,7 @@ function buildExperimentalBlock(paradigm, sub1, sub2, masterList, svoList, block
   const q1 = createPseudoRandomQueue(sub1, 2, 2);
   const q2 = createPseudoRandomQueue(sub2, 2, 2);
   const wordTestQ = shuffleArray(masterList);
-  const svoTestQ = shuffleArray(svoList);
+  const svoTestQ = shuffleSvoWithSubjectConstraint(svoList, STUDY_CONFIG.maxConsecutiveSvoSubject);
 
   // Reset local familiarPool strictly to pretrain_nouns at Block onset
   blockTimeline.push({
@@ -1279,7 +1294,7 @@ function buildExperimentalBlock(paradigm, sub1, sub2, masterList, svoList, block
     );
   });
 
-  // SVO Sentence Phase (20 trials, uniform 2x3 grid)
+  // SVO Sentence Phase (20 trials, uniform 2x3 grid, subject-constrained queue)
   blockTimeline.push(
     makeShowTextTrial(
       "Sentence Phase\n\n" +
@@ -1316,7 +1331,6 @@ function buildExperimentalBlock(paradigm, sub1, sub2, masterList, svoList, block
  */
 const masterTimeline = [];
 
-// 0. Preload all images & audio files up front so there is zero network lag mid-trial
 const allItems = [...pretrain_nouns, ...pretrain_svos, ...base_words, ...svo_list_1, ...svo_list_2];
 const allImages = [...new Set(allItems.map(x => x.image))];
 const allAudio  = [...new Set(allItems.map(x => x.audio))];
@@ -1339,59 +1353,88 @@ masterTimeline.push({
   button_label: "Enter Full Screen & Start"
 });
 
-// 1. Familiarization: Noun Exposure (2x, min_lag=2)
+// --- PRE-TRAINING CYCLE 1: Nouns (2x + Test) -> Sentences (2x + Test) ---
 masterTimeline.push(
-  makeShowTextTrial(
-    "Welcome!\n\n" +
-    "Thank you for participating in this word learning experiment.\n" +
-    "Please look at the pictures and listen carefully to the audio playing.\n" +
-    "Then CLICK the picture to continue.\n\n" +
-    "Press SPACE to begin.",
-    "pretrain_nouns_intro"
-  )
-);
-
-const pretrainNounQueue = createPseudoRandomQueue(pretrain_nouns, 2, 2);
-pretrainNounQueue.forEach(noun => {
-  masterTimeline.push(makeSingleItemExposureTrial(noun), makeFixationTrial());
-});
-
-// Noun 100% Criterion Loop (Max 3 Attempts -> Hard Exit)
-masterTimeline.push(
-  buildCriterionLoopSection({
-    stageName: 'pretrain_nouns',
+  ...buildStandardizedExposureAndTestStage({
+    exposureIntroText:
+      "Welcome!\n\n" +
+      "Thank you for participating in this word learning experiment.\n" +
+      "We will begin with a practice round of 6 words.\n" +
+      "Look at each picture, listen carefully to the audio, and CLICK the picture to continue.\n\n" +
+      "Press SPACE to begin.",
+    exposurePhaseName: "pretrain_nouns_exp1",
     items: pretrain_nouns,
-    gridSize: 4,
-    testIntroText: "Let's test what you learned!\n\nListen and click the correct picture out of the 4 pictures shown.\n\nPress SPACE to begin.",
-    reviewIntroTextTemplate: (errs) => `You made ${errs} mistake(s).\nLet's quickly review the words again.\n\nPress SPACE.`
+    nExposures: 2,
+    testIntroText:
+      "Let's check what you learned!\n\n" +
+      "Listen carefully and click the matching picture out of the 4 pictures shown.\n\n" +
+      "Press SPACE to begin.",
+    testPhaseName: "pretrain_nouns_test1",
+    blockLabel: "Pretrain_Cycle1",
+    gridSize: 4
   })
 );
 
-// 2. Familiarization: SVO Exposure (2x, min_lag=2)
 masterTimeline.push(
-  makeShowTextTrial(
-    "Great!\n\n" +
-    "Now we will learn some SENTENCES including these new words.\n" +
-    "You will see a single picture and hear a sentence describing it.\n" +
-    "Listen carefully, then CLICK the picture.\n\n" +
-    "Press SPACE.",
-    "pretrain_svos_intro"
-  )
+  ...buildStandardizedExposureAndTestStage({
+    exposureIntroText:
+      "Great!\n\n" +
+      "Now we will practice some SENTENCES using these words.\n" +
+      "You will see a single picture and hear a sentence describing it.\n" +
+      "Listen carefully, then CLICK the picture to continue.\n\n" +
+      "Press SPACE to begin.",
+    exposurePhaseName: "pretrain_svos_exp1",
+    items: pretrain_svos,
+    nExposures: 2,
+    testIntroText:
+      "Let's check those sentences!\n\n" +
+      "You will now see 6 pictures at once.\n" +
+      "Listen to each sentence carefully and click the matching picture.\n\n" +
+      "Press SPACE to begin.",
+    testPhaseName: "pretrain_svos_test1",
+    blockLabel: "Pretrain_Cycle1",
+    gridSize: 6
+  })
 );
 
-const pretrainSvoQueue = createPseudoRandomQueue(pretrain_svos, 2, 2);
-pretrainSvoQueue.forEach(svo => {
-  masterTimeline.push(makeSingleItemExposureTrial(svo), makeFixationTrial());
-});
-
-// SVO 100% Criterion Loop (Max 3 Attempts -> Hard Exit)
+// --- PRE-TRAINING CYCLE 2: Nouns (1x + Test) -> Sentences (1x + Test) ---
 masterTimeline.push(
-  buildCriterionLoopSection({
-    stageName: 'pretrain_svos',
+  ...buildStandardizedExposureAndTestStage({
+    exposureIntroText:
+      "Second Practice Round: Words\n\n" +
+      "To make sure everyone knows these practice words equally well, let's review each of the 6 words one more time.\n" +
+      "Listen carefully and CLICK the picture to continue.\n\n" +
+      "Press SPACE to begin.",
+    exposurePhaseName: "pretrain_nouns_exp2",
+    items: pretrain_nouns,
+    nExposures: 1,
+    testIntroText:
+      "Quick Word Check!\n\n" +
+      "Listen and click the matching picture out of the 4 pictures shown.\n\n" +
+      "Press SPACE to begin.",
+    testPhaseName: "pretrain_nouns_test2",
+    blockLabel: "Pretrain_Cycle2",
+    gridSize: 4
+  })
+);
+
+masterTimeline.push(
+  ...buildStandardizedExposureAndTestStage({
+    exposureIntroText:
+      "Second Practice Round: Sentences\n\n" +
+      "Now let's review each of the practice sentences one final time.\n" +
+      "Listen carefully and CLICK the picture to continue.\n\n" +
+      "Press SPACE to begin.",
+    exposurePhaseName: "pretrain_svos_exp2",
     items: pretrain_svos,
-    gridSize: 6,
-    testIntroText: "Let's test what you learned!\n\nYou will now see 6 pictures at once.\nListen to the sentence carefully and click the matching picture.\n\nPress SPACE to begin.",
-    reviewIntroTextTemplate: (errs) => `You made ${errs} mistake(s).\nLet's review the sentences one more time.\n\nPress SPACE.`
+    nExposures: 1,
+    testIntroText:
+      "Final Practice Check!\n\n" +
+      "Listen to each sentence carefully and click the matching picture out of the 6 shown.\n\n" +
+      "Press SPACE to begin.",
+    testPhaseName: "pretrain_svos_test2",
+    blockLabel: "Pretrain_Cycle2",
+    gridSize: 6
   })
 );
 
@@ -1399,7 +1442,7 @@ masterTimeline.push(
   makeShowTextTrial("Practice complete!\n\nThe main experiment will now begin.\n\nPress SPACE to continue.")
 );
 
-// 3. Counterbalanced Group Assignment (Groups 1–4)
+// --- COUNTERBALANCED GROUP ASSIGNMENT (Groups 1–4) ---
 let args1, args2;
 if (assignedGroup === '1') {
   args1 = ['FM', sub_a1, sub_a2, list_a, svo_list_1, 1];
@@ -1421,21 +1464,31 @@ masterTimeline.push(...buildExperimentalBlock(...args1));
 // Backward Digit Span (2 trials per level)
 masterTimeline.push(...buildDigitSpanSection());
 
-// Pre-Block-2 Baseline Booster (Max 3 Attempts -> Hard Exit)
+// Standardized Mid-Experiment Baseline Booster (1x single-item review + 1x logged 4-grid test, no retry)
 masterTimeline.push(
-  buildCriterionLoopSection({
-    stageName: 'baseline_booster',
+  ...buildStandardizedExposureAndTestStage({
+    exposureIntroText:
+      "Quick Warm-Up!\n\n" +
+      "Before starting the second block, let's quickly review the 6 practice words from the beginning once.\n" +
+      "Listen carefully and CLICK each picture to continue.\n\n" +
+      "Press SPACE to begin.",
+    exposurePhaseName: "baseline_booster_exp",
     items: pretrain_nouns,
-    gridSize: 4,
-    testIntroText: "Quick Warm-Up!\n\nBefore starting the second block, let's quickly refresh the 6 practice words from the beginning.\nListen and click the matching picture.\n\nPress SPACE to begin.",
-    reviewIntroTextTemplate: (errs) => `You missed ${errs} word(s).\nLet's quickly review them once.\n\nPress SPACE.`
+    nExposures: 1,
+    testIntroText:
+      "Warm-Up Check!\n\n" +
+      "Listen and click the matching picture out of the 4 shown.\n\n" +
+      "Press SPACE to begin.",
+    testPhaseName: "baseline_booster_test",
+    blockLabel: "Baseline_Booster",
+    gridSize: 4
   })
 );
 
 // Block 2
 masterTimeline.push(...buildExperimentalBlock(...args2));
 
-// 4. Final Mixed SVO Test (10 random from List A + 10 random from List B)
+// Final Mixed SVO Test (10 random from List A + 10 random from List B, subject-constrained)
 masterTimeline.push(
   makeShowTextTrial(
     "Final Stage!\n\n" +
@@ -1445,7 +1498,10 @@ masterTimeline.push(
   )
 );
 
-const finalSvoQueue = shuffleArray([...sampleArray(svo_list_1, 10), ...sampleArray(svo_list_2, 10)]);
+const finalSvoQueue = shuffleSvoWithSubjectConstraint(
+  [...sampleArray(svo_list_1, 10), ...sampleArray(svo_list_2, 10)],
+  STUDY_CONFIG.maxConsecutiveSvoSubject
+);
 const combinedSvoPool = [...svo_list_1, ...svo_list_2];
 
 finalSvoQueue.forEach(target => {
@@ -1473,8 +1529,8 @@ masterTimeline.push({
 
 masterTimeline.push(
   makeShowTextTrial(
-    "Experiment Complete!\n\n" +
-    "Thank you for your participation.\n\n" +
+    "Session 1 Complete!\n\n" +
+    "Thank you for your participation! In one week, you will receive a short email link for the 3-minute follow-up check (after which we will send your personalized scores and feedback).\n\n" +
     "Press SPACE to save your data and finish.",
     "experiment_complete"
   )
